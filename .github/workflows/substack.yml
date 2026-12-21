@@ -1,0 +1,18 @@
+name: Update posts from Substack
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/substack.py
+      - run: |
+          git config user.name "substack-bot"
+          git config user.email "actions@github.com"
+          git add posts.json
+          git diff --cached --quiet || (git commit -m "Update posts from Substack" && git push)

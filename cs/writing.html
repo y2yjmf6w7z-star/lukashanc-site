@@ -28,7 +28,7 @@
 <section class="hero"><div class="wrap read center">
   <h1>Psaní</h1>
   <p class="lead">Dvě sekce, jeden newsletter. Odebírejte obě, nebo jen tu, která vás zajímá. Píšu česky i anglicky.</p>
-  <div class="btns"><a class="btn solid" href="#">Odebírat na Substacku</a></div>
+  <div class="btns"><a class="btn solid" href="https://lukashanc.substack.com">Odebírat na Substacku</a></div>
 </div></section>
 
 <section class="flush"><figure class="band"><img src="../match.jpg" style="object-position:50% 45%" alt="Lukáš Hanč na hřišti před lavičkou během zápasu"></figure></section>
@@ -36,7 +36,7 @@
 <section><div class="wrap split">
   <div><h2>Atlas</h2><p>Trénink, rozvoj mládeže, zranění a fotbal – pohled zevnitř.</p></div>
   <div>
-    <ul class="plain">
+    <ul class="plain" id="atlas-list">
 <li class="row"><span>Problém mládežnického fotbalu v České republice a jinde</span><span class="meta">9/2025</span></li>
 <li class="row"><span>Sebevědomá mysl</span><span class="meta">11/2024</span></li>
 <li class="row"><span>What I Have Learned in 3 Years Pursuing My Dream Abroad <span class=tag>&nbsp;EN</span></span><span class="meta">1/2024</span></li>
@@ -49,15 +49,32 @@
 <section><div class="wrap split">
   <div><h2>Along the Way</h2><p>Osobní eseje: život mezi dvěma zeměmi, strach, ambice a všechno, co mi nejde z hlavy.</p></div>
   <div>
-    <ul class="plain">
+    <ul class="plain" id="life-list">
 <li class="row"><span>What Am I Afraid Of? <span class=tag>&nbsp;EN</span></span><span class="meta">11/2024</span></li>
 <li class="row"><span>How Do Czech People Cross Crosswalks? <span class=tag>&nbsp;EN</span></span><span class="meta">11/2024</span></li>
 <li class="row"><span>Why I Had to Leave San Diego <span class=tag>&nbsp;EN</span></span><span class="meta">4/2023</span></li>
 <li class="row"><span>The Beginning <span class=tag>&nbsp;EN</span></span><span class="meta">11/2021</span></li>
     </ul>
-    <p class="btns" style="margin-top:22px"><a href="#">Další texty na Substacku →</a></p>
+    <p class="btns" style="margin-top:22px"><a href="https://lukashanc.substack.com">Další texty na Substacku →</a></p>
   </div>
 </div></section>
+
+<script>
+{
+  const months = ["1/","2/","3/","4/","5/","6/","7/","8/","9/","10/","11/","12/"];
+  fetch("../posts.json").then(r => r.ok ? r.json() : []).then(posts => {
+    for (const p of posts.slice().reverse()) {
+      const ul = document.getElementById(p.section === "atlas" ? "atlas-list" : p.section === "along-the-way" ? "life-list" : "");
+      if (!ul) continue;
+      const li = document.createElement("li"); li.className = "row";
+      const a = document.createElement("a"); a.href = p.url; a.textContent = p.title;
+      const d = document.createElement("span"); d.className = "meta";
+      const [y, m] = (p.date || "").split("-"); d.textContent = m ? months[+m - 1] + y : "";
+      li.append(a, d); ul.prepend(li);
+    }
+  }).catch(() => {});
+}
+</script>
 
 </main>
 <footer class="site"><div class="wrap">
@@ -66,7 +83,7 @@
     <a href="resources.html">Materiály</a>
     <a href="programs.html">Programy</a>
     <a href="https://open.spotify.com/show/3gvJdoyMrACGK5s9rXEr35">Spotify</a>
-    <a href="#">Substack</a>
+    <a href="https://lukashanc.substack.com">Substack</a>
     <a href="mailto:lukas.hanc99@gmail.com">lukas.hanc99@gmail.com</a>
   </nav>
 </div></footer>
