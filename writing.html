@@ -63,14 +63,17 @@
 {
   const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
   fetch("posts.json").then(r => r.ok ? r.json() : []).then(posts => {
-    for (const p of posts.slice().reverse()) {
+    const shown = {};
+    for (const p of posts) {
       const ul = document.getElementById(p.section === "atlas" ? "atlas-list" : p.section === "along-the-way" ? "life-list" : "");
       if (!ul) continue;
+      if (!(ul.id in shown)) { ul.textContent = ""; shown[ul.id] = 0; }
+      if (shown[ul.id]++ >= 8) continue;
       const li = document.createElement("li"); li.className = "row";
       const a = document.createElement("a"); a.href = p.url; a.textContent = p.title;
       const d = document.createElement("span"); d.className = "meta";
       const [y, m] = (p.date || "").split("-"); d.textContent = m ? months[+m - 1] + " " + y : "";
-      li.append(a, d); ul.prepend(li);
+      li.append(a, d); ul.append(li);
     }
   }).catch(() => {});
 }
