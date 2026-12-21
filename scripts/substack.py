@@ -4,7 +4,7 @@ import json, urllib.request
 SITE = "https://lukashanc.substack.com"
 SECTIONS = {529552: "atlas", 529554: "along-the-way"}
 
-req = urllib.request.Request(f"{SITE}/api/v1/archive?sort=new&limit=20", headers={"User-Agent": "lukashanc.com feed"})
+req = urllib.request.Request(f"{SITE}/api/v1/archive?sort=new&limit=12", headers={"User-Agent": "lukashanc.com feed"})
 data = json.load(urllib.request.urlopen(req, timeout=30))
 if isinstance(data, dict):
     data = data.get("posts", [])
