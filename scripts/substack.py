@@ -1,31 +1,32 @@
-"""Fetch the newest posts from lukashanc.substack.com and save them to posts.json for the website."""
-import json, urllib.request, urllib.parse
+"""Fetch the newest posts from lukashanc.substack.com (one RSS feed per section) and save them to posts.json."""
+import json, urllib.request, email.utils
+import xml.etree.ElementTree as ET
 
 SITE = "https://lukashanc.substack.com"
-SECTIONS = {529552: "atlas", 529554: "along-the-way"}
+SECTIONS = ["atlas", "along-the-way"]
+HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; lukashanc.com feed reader)", "Accept": "application/rss+xml, application/xml"}
 
-data, cursor = [], None
-for _ in range(20):
-    url = f"{SITE}/api/v1/archive?sort=new&limit=12" + (f"&cursor={urllib.parse.quote(cursor)}" if cursor else "")
-    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-    page = json.load(urllib.request.urlopen(req, timeout=30))
-    if isinstance(page, list):
-        data += page; break
-    data += page.get("posts", [])
-    cursor = page.get("nextCursor")
-    if not cursor:
-        break
 posts = []
-for p in data:
-    if p.get("audience") not in (None, "everyone", "only_free"):
-        continue
-    posts.append({
-        "title": p.get("title"),
-        "subtitle": p.get("subtitle") or "",
-        "url": p.get("canonical_url"),
-        "date": (p.get("post_date") or "")[:10],
-        "section": SECTIONS.get(p.get("section_id"), "other"),
-    })
+for section in SECTIONS:
+    req = urllib.request.Request(f"{SITE}/feed?section={section}", headers=HEADERS)
+    root = ET.fromstring(urllib.request.urlopen(req, timeout=30).read())
+    for item in root.iter("item"):
+        date = item.findtext("pubDate") or ""
+        try:
+            date = email.utils.parsedate_to_datetime(date).date().isoformat()
+        except (TypeError, ValueError):
+            date = ""
+        posts.append({
+            "title": (item.findtext("title") or "").strip(),
+            "subtitle": (item.findtext("description") or "").strip(),
+            "url": (item.findtext("link") or "").strip(),
+            "date": date,
+            "section": section,
+        })
+
+if not posts:
+    raise SystemExit("No posts found; keeping the existing posts.json")
+posts.sort(key=lambda p: p["date"], reverse=True)
 with open("posts.json", "w", encoding="utf-8") as f:
     json.dump(posts, f, ensure_ascii=False, indent=1)
 print(len(posts), "posts")
